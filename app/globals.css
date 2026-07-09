@@ -1,26 +1,47 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f2e7;
+  --foreground: #2b2318;
+  --muted: #7a6f5c;
+  --border: #ddd2ba;
+  --surface: #efe6d3;
+  --card: #fffdf6;
+  --accent: #b7472a;
+  --accent-foreground: #fdf8ee;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --font-serif: var(--font-heading), ui-serif, Georgia, serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* 한국어는 어절(단어+조사) 단위로 줄바꿈되어야 자연스럽다.
+   기본 word-break는 "코딩" 같은 단어를 "코"/"딩"으로 잘라버릴 수 있다. */
+h1,
+h2,
+h3,
+h4,
+p {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* content_blocks의 code 블록은 실제 <pre><code>로 렌더링된다 — 기본 monospace만 지정한다. */
+code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
