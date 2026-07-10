@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { repository } from "@/lib/repository";
 
+export const revalidate = 60;
+
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

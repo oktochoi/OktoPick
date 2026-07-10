@@ -10,8 +10,8 @@ export function SiteHeader() {
         >
           <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
           <span>
-            <span className="text-accent">OKTO</span>{" "}
-            <span className="text-foreground">PICK</span>
+            <span className="text-accent">OKTO</span>
+            <span className="text-foreground">PIC</span>
           </span>
         </Link>
         <nav className="flex items-center gap-6 text-sm text-muted">

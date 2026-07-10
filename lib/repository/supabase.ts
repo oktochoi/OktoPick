@@ -1,7 +1,12 @@
+import { unstable_cache } from "next/cache";
 import type { Article } from "@/lib/types";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import type { ContentRepository } from "./types";
 import { arraysEqual, blockRichness, byPublishedAtDesc } from "./shared";
+import {
+  ARTICLES_CACHE_REVALIDATE_SECONDS,
+  ARTICLES_CACHE_TAG,
+} from "./article-cache";
 import {
   getAllTopicsSync,
   getChildTopicsSync,
@@ -12,10 +17,48 @@ import {
   resolveTopicBreadcrumbSync,
 } from "./topics";
 
-async function fetchApprovedArticles(): Promise<Article[]> {
-  const { data, error } = await getSupabaseClient().from("articles").select("*").eq("status", "approved");
+async function fetchApprovedArticlesFromDb(): Promise<Article[]> {
+  const { data, error } = await getSupabaseClient()
+    .from("articles")
+    .select("*")
+    .eq("status", "approved");
   if (error) throw new Error(`Supabase articles 조회 실패: ${error.message}`);
   return (data ?? []) as Article[];
+}
+
+const getCachedApprovedArticles = unstable_cache(
+  fetchApprovedArticlesFromDb,
+  ["approved-articles"],
+  {
+    tags: [ARTICLES_CACHE_TAG],
+    revalidate: ARTICLES_CACHE_REVALIDATE_SECONDS,
+  },
+);
+
+async function fetchApprovedArticles(): Promise<Article[]> {
+  return getCachedApprovedArticles();
+}
+
+async function fetchArticleBySlugFromDb(slug: string): Promise<Article | null> {
+  const { data, error } = await getSupabaseClient()
+    .from("articles")
+    .select("*")
+    .eq("slug", slug)
+    .eq("status", "approved")
+    .maybeSingle();
+  if (error) throw new Error(`Supabase article 조회 실패: ${error.message}`);
+  return (data as Article) ?? null;
+}
+
+async function fetchArticleBySlug(slug: string): Promise<Article | null> {
+  return unstable_cache(
+    () => fetchArticleBySlugFromDb(slug),
+    ["article-by-slug", slug],
+    {
+      tags: [ARTICLES_CACHE_TAG],
+      revalidate: ARTICLES_CACHE_REVALIDATE_SECONDS,
+    },
+  )();
 }
 
 export const supabaseRepository: ContentRepository = {
@@ -62,14 +105,7 @@ export const supabaseRepository: ContentRepository = {
   },
 
   async getArticleBySlug(slug) {
-    const { data, error } = await getSupabaseClient()
-      .from("articles")
-      .select("*")
-      .eq("slug", slug)
-      .eq("status", "approved")
-      .maybeSingle();
-    if (error) throw new Error(`Supabase article 조회 실패: ${error.message}`);
-    return (data as Article) ?? null;
+    return fetchArticleBySlug(slug);
   },
 
   async getAllArticles() {

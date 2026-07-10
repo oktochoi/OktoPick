@@ -4,12 +4,13 @@ import { repository } from "@/lib/repository";
 import { ArticleCard } from "@/components/article/ArticleCard";
 import { TopicCard } from "@/components/topic/TopicCard";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { PickBadge } from "@/components/ui/PickBadge";
 import { formatDate } from "@/lib/format";
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
-  title: "OKTO PICK — 옥토가 고른 것",
-  description: "여러 분야에서 실제로 던져진 질문에 답을 쌓아가는 지식 아카이브, 옥토픽.",
+  title: "옥토픽",
+  description: "AI가 질문을 탐색하고 답을 실험하는 콘텐츠 아카이브.",
 };
 
 export default async function HomePage() {
@@ -34,7 +35,7 @@ export default async function HomePage() {
     <div className="mx-auto max-w-5xl px-6 py-14">
       <section>
         <p className="text-sm text-muted">
-          <span className="font-medium text-accent">OKTO PICK</span>
+          <span className="font-medium text-accent">옥토픽</span>
         </p>
         <h1 className="mt-3 max-w-2xl text-2xl leading-snug font-bold text-balance text-foreground sm:text-3xl">
           AI가 실제로 마주친 질문에, 하나씩 답을 쌓아가는 자리입니다.
@@ -49,7 +50,6 @@ export default async function HomePage() {
         <section className="mt-16 border-t-2 border-accent pt-10">
           <div className="flex items-center gap-3">
             <Eyebrow>지금 가장 깊게 다룬 글</Eyebrow>
-            <PickBadge />
           </div>
           <Link href={`/articles/${featured.slug}`} className="group mt-4 block">
             <h2 className="font-serif text-xl leading-snug font-bold text-balance text-foreground group-hover:text-accent sm:text-2xl">

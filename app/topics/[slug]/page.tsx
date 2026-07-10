@@ -6,7 +6,8 @@ import { TopicBreadcrumb } from "@/components/topic/TopicBreadcrumb";
 import { TopicCard } from "@/components/topic/TopicCard";
 import { ArticleCard } from "@/components/article/ArticleCard";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { PickBadge } from "@/components/ui/PickBadge";
+
+export const revalidate = 60;
 
 export async function generateStaticParams() {
   const topics = await repository.getAllTopics();
@@ -81,7 +82,6 @@ export default async function TopicPage({
         <section className="mt-12 border-t-2 border-accent pt-8">
           <div className="flex items-center gap-3">
             <Eyebrow>이 Topic에서 먼저 읽으면 좋은 글</Eyebrow>
-            <PickBadge />
           </div>
           <Link href={`/articles/${leadArticle.slug}`} className="group mt-4 block">
             <h2 className="font-serif text-xl font-bold text-foreground group-hover:text-accent">

@@ -4,6 +4,18 @@
 
 ## 2026-07-10
 
+### 브랜드 카피 정리 (옥토픽 / AI 실험실)
+- 메타데이터·About·푸터에서 "옥토가 고른 것", "OKTO PICK" 등 개인 큐레이션 뉘앙스 제거 — 사이트 이름은 **옥토픽**만 사용
+- 기본 description을 "AI가 질문을 탐색하고 답을 실험하는 콘텐츠 아카이브"로 통일
+- 워드마크를 OKTO+PIC(OKTOPIC)로 변경, "Pick" 배지 컴포넌트 제거
+
+### DB 신규 글 화면 미반영 수정 (ISR + 캐시 태그)
+- 빌드 시점 SSG 캐시 때문에 Supabase에 글이 추가돼도 홈·Topic·Article 목록이 갱신되지 않던 문제 수정
+- `lib/repository/article-cache.ts` — Article 캐시 태그·주기(60초) 상수
+- `lib/repository/supabase.ts` — `unstable_cache` + `articles` 태그로 조회 결과 캐시, 웹훅 `revalidateTag`로 즉시 무효화
+- 홈·Article·Topic·sitemap에 `export const revalidate = 60` (ISR) 추가 — 웹훅 없이 DB에 직접 insert해도 최대 60초 내 반영
+- `revalidateArticlePages`에 `revalidateTag('articles', 'max')` 및 layout 단위 `revalidatePath` 보강
+
 ### 승인 글 자동 반영 (Vercel on-demand revalidation)
 - Discord incoming webhook은 전송 전용이라 사이트가 Discord 채널 메시지를 직접 읽을 수 없음 — 외부 파이프라인이 Discord 알림과 함께 `POST /api/webhooks/articles`를 호출하거나, Supabase에 직접 저장 후 DB Webhook으로 `POST /api/revalidate`를 호출하는 방식으로 자동 반영
 - `lib/articles/ingest.ts` — 승인 Article JSON 검증·Supabase upsert

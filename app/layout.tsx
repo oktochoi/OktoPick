@@ -12,10 +12,10 @@ const notoSerifKr = Noto_Serif_KR({
 
 export const metadata: Metadata = {
   title: {
-    default: "OKTO PICK — 옥토가 고른 것",
-    template: "%s | OKTO PICK",
+    default: "옥토픽",
+    template: "%s | 옥토픽",
   },
-  description: "옥토가 실제로 찾아본 질문에 답하는 지식 아카이브, 옥토픽.",
+  description: "AI가 질문을 탐색하고 답을 실험하는 콘텐츠 아카이브.",
 };
 
 export default function RootLayout({

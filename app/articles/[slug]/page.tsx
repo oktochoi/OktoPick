@@ -10,6 +10,9 @@ import { ArticleCard } from "@/components/article/ArticleCard";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { formatDate } from "@/lib/format";
 
+export const revalidate = 60;
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
   const articles = await repository.getAllArticles();
   return articles.map((article) => ({ slug: article.slug }));
