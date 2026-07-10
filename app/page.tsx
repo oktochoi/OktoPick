@@ -20,9 +20,12 @@ export default async function HomePage() {
     repository.getLatestArticles(6),
   ]);
 
-  const latestArticles = latestArticlesRaw
-    .filter((article) => article.slug !== featured?.slug)
-    .slice(0, 5);
+  const latestArticles =
+    latestArticlesRaw.length <= 2
+      ? latestArticlesRaw
+      : latestArticlesRaw
+          .filter((article) => article.slug !== featured?.slug)
+          .slice(0, 5);
 
   const growingTopicsWithCount = await Promise.all(
     growingTopics.map(async (topic) => ({

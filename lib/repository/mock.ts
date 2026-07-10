@@ -1,7 +1,7 @@
 import type { Article } from "@/lib/types";
 import type { ContentRepository } from "./types";
 import { articles } from "./mock-data";
-import { arraysEqual, blockRichness, byPublishedAtDesc } from "./shared";
+import { blockRichness, byPublishedAtDesc, topicPathPrefixMatches } from "./shared";
 import {
   getAllTopicsSync,
   getChildTopicsSync,
@@ -53,7 +53,7 @@ export const mockRepository: ContentRepository = {
     const namePath = getTopicNamePathSync(topicSlug);
     if (namePath.length === 0) return [];
     return approvedOnly(articles)
-      .filter((article) => arraysEqual(article.topic_path, namePath))
+      .filter((article) => topicPathPrefixMatches(article.topic_path, namePath))
       .sort(byPublishedAtDesc);
   },
 

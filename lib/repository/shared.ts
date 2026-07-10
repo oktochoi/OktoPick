@@ -4,6 +4,12 @@ export function arraysEqual(a: string[], b: string[]): boolean {
   return a.length === b.length && a.every((value, i) => value === b[i]);
 }
 
+/** Article topic_path가 Topic 경로로 시작하면 해당 Topic(및 상위 Topic)에 속하는 것으로 본다. */
+export function topicPathPrefixMatches(articlePath: string[], topicPath: string[]): boolean {
+  if (topicPath.length === 0 || topicPath.length > articlePath.length) return false;
+  return topicPath.every((segment, index) => articlePath[index] === segment);
+}
+
 export function byPublishedAtDesc(a: Article, b: Article): number {
   return new Date(b.published_at).getTime() - new Date(a.published_at).getTime();
 }

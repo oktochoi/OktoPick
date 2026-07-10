@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import type { Article } from "@/lib/types";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import type { ContentRepository } from "./types";
-import { arraysEqual, blockRichness, byPublishedAtDesc } from "./shared";
+import { blockRichness, byPublishedAtDesc, topicPathPrefixMatches } from "./shared";
 import {
   ARTICLES_CACHE_REVALIDATE_SECONDS,
   ARTICLES_CACHE_TAG,
@@ -100,7 +100,7 @@ export const supabaseRepository: ContentRepository = {
     if (namePath.length === 0) return [];
     const approved = await fetchApprovedArticles();
     return approved
-      .filter((article) => arraysEqual(article.topic_path, namePath))
+      .filter((article) => topicPathPrefixMatches(article.topic_path, namePath))
       .sort(byPublishedAtDesc);
   },
 
