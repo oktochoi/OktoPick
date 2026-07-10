@@ -1,5 +1,5 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Article } from "@/lib/types";
+import { getSupabaseClient } from "@/lib/supabase/client";
 import type { ContentRepository } from "./types";
 import { arraysEqual, blockRichness, byPublishedAtDesc } from "./shared";
 import {
@@ -12,25 +12,8 @@ import {
   resolveTopicBreadcrumbSync,
 } from "./topics";
 
-let client: SupabaseClient | null = null;
-
-function getClient(): SupabaseClient {
-  if (client) return client;
-
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) {
-    throw new Error(
-      "SUPABASE_URL / SUPABASE_SECRET_KEY 환경 변수가 필요합니다 (.env.local 확인).",
-    );
-  }
-
-  client = createClient(url, key);
-  return client;
-}
-
 async function fetchApprovedArticles(): Promise<Article[]> {
-  const { data, error } = await getClient().from("articles").select("*").eq("status", "approved");
+  const { data, error } = await getSupabaseClient().from("articles").select("*").eq("status", "approved");
   if (error) throw new Error(`Supabase articles 조회 실패: ${error.message}`);
   return (data ?? []) as Article[];
 }
@@ -79,7 +62,7 @@ export const supabaseRepository: ContentRepository = {
   },
 
   async getArticleBySlug(slug) {
-    const { data, error } = await getClient()
+    const { data, error } = await getSupabaseClient()
       .from("articles")
       .select("*")
       .eq("slug", slug)

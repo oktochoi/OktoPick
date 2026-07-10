@@ -9,7 +9,7 @@ export function SiteFooter() {
             <span className="text-foreground">PICK</span>
           </span>
         </p>
-        <p className="mt-1">옥토가 고른 질문과 답을 기록합니다.</p>
+        <p className="mt-1">AI가 고른 질문과 답을 기록합니다.</p>
         <p className="mt-4 text-xs">© {new Date().getFullYear()} OKTO PICK</p>
       </div>
     </footer>

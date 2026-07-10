@@ -4,6 +4,15 @@
 
 ## 2026-07-10
 
+### 승인 글 자동 반영 (Vercel on-demand revalidation)
+- Discord incoming webhook은 전송 전용이라 사이트가 Discord 채널 메시지를 직접 읽을 수 없음 — 외부 파이프라인이 Discord 알림과 함께 `POST /api/webhooks/articles`를 호출하거나, Supabase에 직접 저장 후 DB Webhook으로 `POST /api/revalidate`를 호출하는 방식으로 자동 반영
+- `lib/articles/ingest.ts` — 승인 Article JSON 검증·Supabase upsert
+- `lib/articles/revalidate.ts` — 홈·Topic·Article·sitemap 경로 on-demand revalidation
+- `app/api/webhooks/articles/route.ts` — 글 수신 + DB 저장 + 캐시 갱신 (`ARTICLE_WEBHOOK_SECRET` 인증)
+- `app/api/revalidate/route.ts` — DB에 이미 저장된 글의 캐시만 갱신 (Supabase Database Webhook 연동용)
+- `lib/supabase/client.ts` — 서버 전용 Supabase 클라이언트 공유 (조회·쓰기)
+- `.env.example`에 `ARTICLE_WEBHOOK_SECRET` 추가
+
 ### Supabase 연동 (Discord 기반 AI 파이프라인의 승인 글 수신)
 - 사용자가 Discord webhook으로 승인 글을 "받아오는" 방식을 요청했으나, Discord incoming webhook은 전송 전용(POST-only)이라 채널 메시지를 읽어올 수 없고, 이를 구현하려면 별도 상시 실행 봇이 필요해 기존 원칙("AI 파이프라인과 웹사이트는 DB로만 연결")과 충돌함을 설명 후, DB 연동으로 방향을 확정
 - `ContentRepository` 인터페이스를 전면 async로 전환 (`Promise<T>` 반환) — 네트워크 조회가 가능해짐에 따라 모든 페이지(`app/page.tsx`, `app/topics/page.tsx`, `app/topics/[slug]/page.tsx`, `app/articles/[slug]/page.tsx`, `app/sitemap.ts`)를 await 기반으로 갱신

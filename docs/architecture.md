@@ -86,7 +86,20 @@ lib/repository/
 2. **렌더링**: `/articles/[slug]` 라우트가 `repository.getArticleBySlug(slug)`로 레코드를 읽고, `content_blocks`를 `ArticleRenderer`가 순서대로 컴포넌트로 렌더링한다. `generateStaticParams`가 승인된 Article의 slug 목록으로만 정적 페이지를 만든다.
 3. **SEO 노출**: `generateMetadata`가 `seo_title`/`seo_description`(비어 있으면 `title`/`summary`로 대체) · `keywords`로 메타 태그·OG를 생성하고, `app/sitemap.ts`가 새 글의 URL을 사이트맵에 자동 포함시킨다.
 
-이 흐름에서 사람이 손으로 건드리는 파일은 없다 — DB 레코드 추가만으로 충분하다.
+이 흐름에서 사람이 손으로 건드리는 파일은 없다 — DB 레코드 추가만으로 충분하다. Vercel 배포 시에는 **on-demand revalidation**으로 재배포 없이 새 글이 반영된다.
+
+### 승인 글 자동 반영 (Vercel)
+
+Discord incoming webhook(`DISCORD_APPROVED_WEBHOOK_URL` 등)은 **전송 전용**이다 — 외부 파이프라인이 Discord 채널에 글을 올려도, 이 프론트엔드는 Discord API로 그 메시지를 읽을 수 없다. 자동 반영은 아래 두 경로 중 하나로 한다.
+
+| 경로 | 누가 DB에 쓰나 | 사이트 갱신 |
+|------|----------------|-------------|
+| **A. Article 웹훅** (권장) | `POST /api/webhooks/articles`가 Supabase upsert | 같은 요청 안에서 `revalidatePath` |
+| **B. DB Webhook** | 외부 파이프라인이 Supabase에 직접 insert | Supabase Database Webhook → `POST /api/revalidate` |
+
+공통 인증: `ARTICLE_WEBHOOK_SECRET` (`Authorization: Bearer …`, `x-webhook-secret` 헤더, 또는 `?secret=` 쿼리).
+
+외부 파이프라인은 Discord 승인 알림을 보낸 **직후** 경로 A의 API를 한 번 더 호출하면 된다. 요청 본문은 `lib/types.ts`의 Article 계약(JSON, `status: "approved"`).
 
 ## Topic Tree와 레이아웃 안정성
 

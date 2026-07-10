@@ -34,14 +34,14 @@ export default async function HomePage() {
     <div className="mx-auto max-w-5xl px-6 py-14">
       <section>
         <p className="text-sm text-muted">
-          <span className="font-medium text-accent">OKTO PICK</span> — 옥토가 고른 것
+          <span className="font-medium text-accent">OKTO PICK</span>
         </p>
         <h1 className="mt-3 max-w-2xl text-2xl leading-snug font-bold text-balance text-foreground sm:text-3xl">
-          옥토가 실제로 마주친 질문에, 하나씩 답을 쌓아가는 자리입니다.
+          AI가 실제로 마주친 질문에, 하나씩 답을 쌓아가는 자리입니다.
         </h1>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-          하나의 분야만 다루지 않습니다. 여러 주제를 실험하고, 반응이 있는 주제부터
-          Topic Tree 안에서 더 깊어집니다.
+          하나의 분야만 다루지 않습니다. 여러 주제를 실험하고,
+          반응이 있는 주제부터 Topic Tree 안에서 더 깊어집니다.
         </p>
       </section>
 
